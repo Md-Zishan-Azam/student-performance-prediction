@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+spp.db
+*.db
+.pytest_cache/
+ml/artifacts/*.joblib
+ml/artifacts/evaluation_report.json
+reports/
+.vscode/

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Performance Prediction &amp; Early Support Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="style.css" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ============ SIGN IN ============ -->
+<section id="login-view" class="login-wrap">
+  <div class="login-card">
+    <h1>Student Performance<br>&amp; Early Support Portal</h1>
+    <p class="muted">See which students may need help before final exams, and what to do about it.</p>
+    <form id="login-form" novalidate>
+      <label class="form-label" for="login-email">Email</label>
+      <input id="login-email" class="form-control mb-3" type="email" autocomplete="username" required />
+      <label class="form-label" for="login-password">Password</label>
+      <input id="login-password" class="form-control mb-3" type="password" autocomplete="current-password" required />
+      <div id="login-error" class="alert alert-danger py-2 d-none" role="alert"></div>
+      <button class="btn btn-primary w-100" type="submit">Sign in</button>
+    </form>
+    <div class="demo-box d-none" id="demo-box">
+      <strong>Demo accounts</strong>
+      <button type="button" class="btn btn-link p-0" data-demo="educator@nshm.edu|educator123">Educator: educator@nshm.edu</button>
+      <button type="button" class="btn btn-link p-0" data-demo="admin@nshm.edu|admin123">Administrator: admin@nshm.edu</button>
+      <span class="muted small">Click one to fill in the sign-in form.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app-view" class="d-none">
+  <header class="topbar">
+    <div class="container-xl d-flex align-items-center justify-content-between gap-3 flex-wrap">
+      <span class="brand">Student Performance Portal</span>
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button class="tab active" data-tab="single" role="tab">Check one student</button>
+        <button class="tab" data-tab="batch" role="tab">Check a class</button>
+        <button class="tab" data-tab="history" role="tab">Past results</button>
+        <button class="tab" data-tab="model" role="tab">About the model</button>
+        <button class="tab d-none" id="users-tab" data-tab="users" role="tab">Manage users</button>
+      </nav>
+      <div class="d-flex align-items-center gap-2">
+        <span id="user-label" class="small"></span>
+        <button id="pw-open" class="btn btn-sm btn-outline-light" data-bs-toggle="modal" data-bs-target="#pw-modal">Change password</button>
+        <button id="logout-btn" class="btn btn-sm btn-outline-light">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-xl py-4">
+
+    <!-- ---- single ---- -->
+    <section id="tab-single" class="tab-panel">
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="panel">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+              <div>
+                <h2>Student details</h2>
+                <p class="muted mb-0">Fill in the fields below, or try an example.</p>
+              </div>
+              <div class="btn-group btn-group-sm">
+                <button type="button" class="btn btn-outline-secondary" data-example="strong">Strong student</button>
+                <button type="button" class="btn btn-outline-secondary" data-example="struggling">Struggling student</button>
+              </div>
+            </div>
+            <form id="single-student-form" novalidate>
+              <div class="row g-3">
+                <div class="col-12">
+                  <label class="form-label" for="f-code">Student ID</label>
+                  <input id="f-code" name="student_code" class="form-control" maxlength="40" placeholder="e.g. STU-1001" required />
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label" for="f-prev">Previous grade (0–100)</label>
+                  <input id="f-prev" name="previous_grade" type="number" min="0" max="100" step="0.1" class="form-control" required />
+                  <div class="form-text">Last semester or internal exam score.</div>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label" for="f-att">Attendance (%)</label>
+                  <input id="f-att" name="attendance_rate" type="number" min="0" max="100" step="0.1" class="form-control" required />
+                  <div class="form-text">Share of classes attended.</div>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label" for="f-assign">Assignment score (0–100)</label>
+                  <input id="f-assign" name="assignment_score" type="number" min="0" max="100" step="0.1" class="form-control" required />
+                  <div class="form-text">Average across coursework.</div>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label" for="f-study">Study hours per week</label>
+                  <input id="f-study" name="study_hours_weekly" type="number" min="0" max="60" step="0.5" class="form-control" required />
+                  <div class="form-text">Outside of lectures (0–60).</div>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label" for="f-fail">Past failures</label>
+                  <input id="f-fail" name="past_failures" type="number" min="0" max="10" step="1" class="form-control" required />
+                  <div class="form-text">Backlogs or failed subjects (0–10).</div>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label" for="f-support">Family support for study</label>
+                  <select id="f-support" name="parental_support" class="form-select">
+                    <option>Low</option><option selected>Medium</option><option>High</option>
+                  </select>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label" for="f-extra">Takes part in activities or sports</label>
+                  <select id="f-extra" name="extracurricular" class="form-select"><option>Yes</option><option selected>No</option></select>
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label" for="f-net">Internet access at home</label>
+                  <select id="f-net" name="internet_access" class="form-select"><option selected>Yes</option><option>No</option></select>
+                </div>
+              </div>
+              <div id="single-error" class="alert alert-danger py-2 mt-3 d-none" role="alert"></div>
+              <button id="single-submit" class="btn btn-primary mt-3 px-4" type="submit">Predict performance</button>
+            </form>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div id="single-result" class="panel result-panel" aria-live="polite">
+            <div class="empty">
+              <h2>Prediction will appear here</h2>
+              <p class="muted mb-0">Enter a student's details and select <em>Predict performance</em> to see an expected score, a support level and suggested next steps.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- batch ---- -->
+    <section id="tab-batch" class="tab-panel d-none">
+      <div class="panel mb-4">
+        <h2>Check a whole class</h2>
+        <p class="muted">Upload a CSV with one row per student. Required columns:
+          <code>student_code, previous_grade, attendance_rate, assignment_score, study_hours_weekly, past_failures, parental_support, extracurricular, internet_access</code></p>
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <input id="batch-file" type="file" accept=".csv,text/csv" class="form-control" style="max-width:380px" aria-label="Choose CSV file" />
+          <button id="batch-submit" class="btn btn-primary">Predict for class</button>
+          <a href="/api/template/csv" class="btn btn-link">Download a sample CSV</a>
+        </div>
+        <div id="batch-error" class="alert alert-danger py-2 mt-3 d-none" role="alert"></div>
+      </div>
+      <div id="batch-result" class="d-none">
+        <div class="row g-3 mb-3" id="batch-summary"></div>
+        <div id="batch-warnings"></div>
+        <div class="panel">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="d-flex align-items-center gap-2">
+              <label for="batch-filter" class="form-label mb-0">Show</label>
+              <select id="batch-filter" class="form-select form-select-sm w-auto">
+                <option value="">All students</option><option>High Risk</option><option>Moderate Risk</option><option>Low Risk</option>
+              </select>
+            </div>
+            <button id="batch-export" class="btn btn-outline-primary btn-sm">Download support plan (CSV)</button>
+          </div>
+          <div class="table-responsive"><table class="table align-middle" id="batch-table">
+            <thead><tr><th>Student</th><th>Predicted score</th><th>Support level</th><th>Why</th><th>Suggested action</th></tr></thead>
+            <tbody></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- history ---- -->
+    <section id="tab-history" class="tab-panel d-none">
+      <div class="panel">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h2 class="mb-0">Past results</h2>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <input id="history-search" type="search" class="form-control form-control-sm w-auto" placeholder="Search by student ID" aria-label="Search by student ID" />
+            <label for="history-filter" class="form-label mb-0">Show</label>
+            <select id="history-filter" class="form-select form-select-sm w-auto">
+              <option value="">All students</option><option>High Risk</option><option>Moderate Risk</option><option>Low Risk</option>
+            </select>
+            <button id="history-refresh" class="btn btn-outline-secondary btn-sm">Refresh</button>
+            <button id="history-export" class="btn btn-outline-primary btn-sm">Download as CSV</button>
+          </div>
+        </div>
+        <div class="table-responsive"><table class="table align-middle" id="history-table">
+          <thead><tr><th>When</th><th>Student</th><th>Predicted score</th><th>Support level</th><th>Checked by</th></tr></thead>
+          <tbody></tbody></table></div>
+        <p id="history-empty" class="muted d-none">No results yet. Check a student or a class and they will be listed here.</p>
+      </div>
+    </section>
+
+    <!-- ---- model ---- -->
+    <section id="tab-model" class="tab-panel d-none">
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <div class="panel">
+            <h2>How accurate is it?</h2>
+            <p class="muted">Each model was tested on students it had never seen. Lower MAE and RMSE are better; R² closer to 1 is better.</p>
+            <div class="table-responsive"><table class="table" id="metrics-table">
+              <thead><tr><th>Model</th><th>CV R²</th><th>MAE</th><th>RMSE</th><th>Test R²</th></tr></thead><tbody></tbody></table></div>
+            <p id="model-note" class="small muted mb-0"></p>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="panel">
+            <h2>What matters most?</h2>
+            <p class="muted">Share of the prediction explained by each factor.</p>
+            <div id="importance"></div>
+          </div>
+        </div>
+        <div class="col-12 d-none" id="admin-card">
+          <div class="panel">
+            <h2>Retrain the model <span class="badge text-bg-secondary align-middle fs-6">Administrators</span></h2>
+            <p class="muted">Upload a verified historical CSV with the columns above plus <code>final_score</code>. The best model is picked automatically.</p>
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+              <input id="retrain-file" type="file" accept=".csv,text/csv" class="form-control" style="max-width:380px" aria-label="Choose training CSV" />
+              <button id="retrain-submit" class="btn btn-primary">Retrain model</button>
+            </div>
+            <div id="retrain-msg" class="mt-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---- users (administrators) ---- -->
+    <section id="tab-users" class="tab-panel d-none">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="panel">
+            <h2>Add a user</h2>
+            <p class="muted">They can sign in straight away. Ask them to change their password afterwards.</p>
+            <form id="user-form" novalidate>
+              <label class="form-label" for="u-name">Full name</label>
+              <input id="u-name" class="form-control mb-3" required />
+              <label class="form-label" for="u-email">Email</label>
+              <input id="u-email" type="email" class="form-control mb-3" required />
+              <label class="form-label" for="u-pass">Temporary password</label>
+              <input id="u-pass" type="password" minlength="8" class="form-control mb-1" autocomplete="new-password" required />
+              <div class="form-text mb-3">At least 8 characters.</div>
+              <label class="form-label" for="u-role">Role</label>
+              <select id="u-role" class="form-select mb-3"><option value="educator">Educator</option><option value="admin">Administrator</option></select>
+              <div id="user-msg" class="alert py-2 d-none" role="alert"></div>
+              <button class="btn btn-primary" type="submit">Add user</button>
+            </form>
+          </div>
+        </div>
+        <div class="col-lg-8">
+          <div class="panel">
+            <h2>Accounts</h2>
+            <div id="users-msg" class="alert alert-danger py-2 d-none" role="alert"></div>
+            <div class="table-responsive"><table class="table align-middle" id="users-table">
+              <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal fade" id="pw-modal" tabindex="-1" aria-labelledby="pw-title" aria-hidden="true">
+  <div class="modal-dialog"><form class="modal-content" id="pw-form" novalidate>
+    <div class="modal-header"><h2 class="modal-title fs-5" id="pw-title">Change your password</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body">
+      <label class="form-label" for="pw-current">Current password</label>
+      <input id="pw-current" type="password" class="form-control mb-3" autocomplete="current-password" required />
+      <label class="form-label" for="pw-new">New password</label>
+      <input id="pw-new" type="password" minlength="8" class="form-control mb-1" autocomplete="new-password" required />
+      <div class="form-text mb-3">At least 8 characters.</div>
+      <div id="pw-msg" class="alert py-2 d-none" role="alert"></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+      <button type="submit" class="btn btn-primary">Save password</button></div>
+  </form></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

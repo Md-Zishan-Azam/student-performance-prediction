@@ -1,0 +1,18 @@
+# Render "Blueprint": one-click deploy of the whole app (backend + dashboard)
+services:
+  - type: web
+    name: student-performance-prediction
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python ml/train_pipeline.py
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: SPP_SECRET
+        generateValue: true
+      - key: SPP_ADMIN_PASSWORD
+        sync: false        # you type this in the Render dashboard
+      - key: SPP_EDUCATOR_PASSWORD
+        sync: false
