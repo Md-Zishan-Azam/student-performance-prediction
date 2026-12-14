@@ -1,4 +1,6 @@
 # Student Performance Prediction Using Machine Learning
+Repo Link - https://github.com/Md-Zishan-Azam/student-performance-prediction
+Live Link - https://student-performance-prediction-ovid.onrender.com/
 
 Python · pandas · NumPy · scikit-learn · Joblib · FastAPI · SQLite · HTML/CSS/JS · Bootstrap 5 · pytest
 
